@@ -41,6 +41,7 @@ export async function fetchHtml(
       });
     } catch (error) {
       if (error instanceof UnsafeUrlError) throw error;
+      console.error("fetchHtml: request failed", current.href, error);
       throw new FetchFailedError("페이지를 가져오지 못했습니다.");
     }
 
@@ -60,7 +61,10 @@ export async function fetchHtml(
       continue;
     }
 
-    if (!response.ok) throw new FetchFailedError(`HTTP ${response.status}`);
+    if (!response.ok) {
+      console.error("fetchHtml: HTTP error", current.href, response.status);
+      throw new FetchFailedError(`HTTP ${response.status}`);
+    }
     return readLimitedText(response, maxBytes);
   }
 
